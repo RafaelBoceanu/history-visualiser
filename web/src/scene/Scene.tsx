@@ -5,6 +5,7 @@ import type { Scenario } from '../schema/scenario'
 import { LandmarkMarkers } from './LandmarkMarkers'
 import { Terrain } from './Terrain'
 import { CameraRig } from './CameraRig'
+import { Units } from './Units'
 
 export function Scene({ scenario }: { scenario: Scenario }) {
   const heightfield = useHeightfield(scenario.terrain.id)
@@ -24,6 +25,12 @@ export function Scene({ scenario }: { scenario: Scenario }) {
             verticalScale={verticalScale}
           />
           <CameraRig heightfield={heightfield} verticalScale={verticalScale} />
+          <Units
+            scenario={scenario}
+            heightfield={heightfield}
+            verticalScale={verticalScale}
+            time={0}
+          />
         </>
       )}
     </>

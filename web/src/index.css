@@ -85,3 +85,19 @@ body {
 .clickable:hover {
   background: rgba(0, 0, 0, 0.8);
 }
+
+.unit-label {
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.6);
+  border-left: 3px solid;
+  border-radius: 3px;
+}
+
+.unit-strength {
+  font-size: 11px;
+  opacity: 0.8;
+}
