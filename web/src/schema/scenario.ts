@@ -234,6 +234,7 @@ export type Unit = z.infer<typeof unitSchema>
 export type UnitType = Unit['type']
 export type UnitState = Keyframe['state']
 export type Scenario = z.infer<typeof scenarioSchema>
+export type Landmark = z.infer<typeof landmarkSchema>
 
 export type ParseResult =
   { ok: true; scenario: Scenario } | { ok: false; error: string }

@@ -1,0 +1,13 @@
+{
+  "id": "cannae",
+  "gridSize": 513,
+  "sizeMetres": 8000.0,
+  "minElevation": 3.152503490447998,
+  "maxElevation": 116.3582534790039,
+  "anchor": {
+    "lat": 41.306,
+    "lon": 16.132
+  },
+  "rowOrder": "north-to-south",
+  "source": "Copernicus DEM GLO-30. \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved."
+}

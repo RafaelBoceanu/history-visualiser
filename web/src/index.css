@@ -18,3 +18,29 @@ body {
   background: #1a1c20;
   color: #e8e6e3;
 }
+
+.overlay {
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  padding: 4px 8px;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.label {
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 2px 6px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 3px;
+}
+
+.error {
+  padding: 16px;
+  color: #ff8080;
+  white-space: pre-wrap;
+}
