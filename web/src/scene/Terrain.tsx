@@ -11,8 +11,14 @@ interface TerrainProps {
 
 export function Terrain({ heightfield, verticalScale }: TerrainProps) {
   const geometry = useMemo(() => {
-    const { gridSize, sizeMetres, heights, minElevation, maxElevation } = heightfield
-    const g = new THREE.PlaneGeometry(sizeMetres, sizeMetres, gridSize - 1, gridSize - 1)
+    const { gridSize, sizeMetres, heights, minElevation, maxElevation } =
+      heightfield
+    const g = new THREE.PlaneGeometry(
+      sizeMetres,
+      sizeMetres,
+      gridSize - 1,
+      gridSize - 1,
+    )
     // After this rotation, the plane's first row is the north edge, matching the heightmap.
     g.rotateX(-Math.PI / 2)
 

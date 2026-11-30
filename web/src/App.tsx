@@ -3,6 +3,7 @@ import { useSettings } from './app/settings'
 import cannae from './data/scenarios/cannae.json'
 import { Scene } from './scene/Scene'
 import { parseScenario } from './schema/scenario'
+import { Toolbar } from './ui/Toolbar'
 
 const parsed = parseScenario(cannae)
 
@@ -13,11 +14,10 @@ export default function App() {
 
   return (
     <>
-      <Canvas
-        camera={{ position: [0, 9000, 1], fov: 45, near: 10, far: 60000 }}
-      >
+      <Canvas camera={{ fov: 45, near: 10, far: 60000 }}>
         <Scene scenario={parsed.scenario} />
       </Canvas>
+      <Toolbar />
       <div className="overlay">Vertical scale {verticalScale}x</div>
     </>
   )

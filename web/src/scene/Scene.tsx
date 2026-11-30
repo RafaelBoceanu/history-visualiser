@@ -1,9 +1,10 @@
-import { OrbitControls, Sky } from '@react-three/drei'
+import { Sky } from '@react-three/drei'
 import { useSettings } from '../app/settings'
 import { useHeightfield } from '../app/useHeightfield'
 import type { Scenario } from '../schema/scenario'
 import { LandmarkMarkers } from './LandmarkMarkers'
 import { Terrain } from './Terrain'
+import { CameraRig } from './CameraRig'
 
 export function Scene({ scenario }: { scenario: Scenario }) {
   const heightfield = useHeightfield(scenario.terrain.id)
@@ -22,14 +23,9 @@ export function Scene({ scenario }: { scenario: Scenario }) {
             heightfield={heightfield}
             verticalScale={verticalScale}
           />
+          <CameraRig heightfield={heightfield} verticalScale={verticalScale} />
         </>
       )}
-      <OrbitControls
-        makeDefault
-        maxPolarAngle={Math.PI / 2.2}
-        minDistance={100}
-        maxDistance={12000}
-      />
     </>
   )
 }
