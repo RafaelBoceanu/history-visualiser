@@ -21,8 +21,8 @@ body {
 
 .overlay {
   position: fixed;
-  bottom: 12px;
-  left: 12px;
+  top: 12px;
+  right: 12px;
   padding: 4px 8px;
   font-size: 12px;
   background: rgba(0, 0, 0, 0.45);
@@ -100,4 +100,44 @@ body {
 .unit-strength {
   font-size: 11px;
   opacity: 0.8;
+}
+
+.timeline {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 6px;
+}
+
+.timeline input[type='range'] {
+  flex: 1;
+}
+
+.timeline button,
+.timeline select {
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 13px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.timeline select option {
+  color: #000;
+}
+
+.timeline-time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

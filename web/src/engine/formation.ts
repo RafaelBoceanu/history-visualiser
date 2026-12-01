@@ -31,25 +31,48 @@ export interface DrapedGrid {
   points: Float32Array
 }
 
-/** Sample a footprint on a grid so it can follow the terrain */
-export function drapeFootprint(
+export function gridFor(width: number, depth: number, step = 25) {
+  return {
+    cols: Math.max(1, Math.ceil(width / step)),
+    rows: Math.max(1, Math.ceil(depth / step)),
+  }
+}
+
+/** Write a draped footprint into an existing array, with no allocation */
+export function drapeFootprintInto(
   f: Footprint,
   heightAt: (e: number, n: number) => number,
-  step = 25,
-): DrapedGrid {
-  const cols = Math.max(1, Math.ceil(f.width / step))
-  const rows = Math.max(1, Math.ceil(f.depth / step))
-  const points = new Float32Array((cols + 1) * (rows + 1) * 3)
+  cols: number,
+  rows: number,
+  out: Float32Array,
+): Float32Array {
   let i = 0
   for (let r = 0; r <= rows; r++) {
     const forward = f.depth / 2 - (r / rows) * f.depth
     for (let c = 0; c <= cols; c++) {
       const across = -f.width / 2 + (c / cols) * f.width
       const p = localToEngine(f, across, forward)
-      points[i++] = p.e
-      points[i++] = p.n
-      points[i++] = heightAt(p.e, p.n)
+      out[i++] = p.e
+      out[i++] = p.n
+      out[i++] = heightAt(p.e, p.n)
     }
   }
+  return out
+}
+
+/** Sample a footprint on a grid so it can follow the terrain */
+export function drapeFootprint(
+  f: Footprint,
+  heightAt: (e: number, n: number) => number,
+  step = 25,
+): DrapedGrid {
+  const { cols, rows } = gridFor(f.width, f.depth, step)
+  const points = drapeFootprintInto(
+    f,
+    heightAt,
+    cols,
+    rows,
+    new Float32Array((cols + 1) * (rows + 1) * 3),
+  )
   return { cols, rows, points }
 }

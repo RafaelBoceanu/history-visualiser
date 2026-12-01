@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatStrength } from './format'
+import { formatClock, formatStrength } from './format'
 
 describe('formatStrength', () => {
   it('shows the best estimate and range', () => {
@@ -18,5 +18,16 @@ describe('formatStrength', () => {
 
   it('does not round small numbers to hundreds', () => {
     expect(formatStrength({ best: 200, sourceIds: [] }, 1)).toBe('200')
+  })
+})
+
+describe('formatClock', () => {
+  it('formats hours, minutes and seconds', () => {
+    expect(formatClock(0)).toBe('0:00:00')
+    expect(formatClock(3725)).toBe('1:02:05')
+    expect(formatClock(21600)).toBe('6:00:00')
+  })
+  it('drops fractions of a second', () => {
+    expect(formatClock(59.9)).toBe('0:00:59')
   })
 })

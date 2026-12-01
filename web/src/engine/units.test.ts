@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Keyframe, Unit } from '../schema/scenario'
-import { keyframeAt } from './units'
+import { unitStateAt } from './units'
 
-const kf = (t: number, state: Keyframe['state'] = 'formed'): Keyframe => ({
+const kf = (t: number, over: Partial<Keyframe> = {}): Keyframe => ({
   t,
   e: 0,
   n: 0,
@@ -10,7 +10,8 @@ const kf = (t: number, state: Keyframe['state'] = 'formed'): Keyframe => ({
   width: 100,
   depth: 20,
   strength: 1,
-  state,
+  state: 'formed',
+  ...over,
 })
 
 const unit = (keyframes: Keyframe[]): Unit => ({
@@ -24,20 +25,48 @@ const unit = (keyframes: Keyframe[]): Unit => ({
   keyframes,
 })
 
-describe('keyframeAt', () => {
-  it('returns the latest keyframe at or before t', () => {
-    const u = unit([kf(0), kf(100), kf(200)])
-    expect(keyframeAt(u, 150)?.t).toBe(100)
-    expect(keyframeAt(u, 200)?.t).toBe(200)
+describe('unitStateAt', () => {
+  it('is hidden before the first keyframe', () => {
+    expect(unitStateAt(unit([kf(100)]), 50)).toBeNull()
   })
 
-  it('hides a unit before it enters', () => {
-    expect(keyframeAt(unit([kf(300)]), 100)).toBeNull()
+  it('blends position, size and strength linearly', () => {
+    const u = unit([
+      kf(0, { e: 0, width: 100, strength: 1 }),
+      kf(100, { e: 200, width: 300, strength: 0.5 }),
+    ])
+    const p = unitStateAt(u, 25)!
+    expect(p.e).toBeCloseTo(50)
+    expect(p.width).toBeCloseTo(150)
+    expect(p.strength).toBeCloseTo(0.875)
   })
 
-  it('hides a unit once destroyed', () => {
-    const u = unit([kf(0), kf(500, 'destroyed')])
-    expect(keyframeAt(u, 499)).not.toBeNull()
-    expect(keyframeAt(u, 500)).toBeNull()
+  it('turns the short way round', () => {
+    const u = unit([kf(0, { facing: 350 }), kf(100, { facing: 10 })])
+    expect(unitStateAt(u, 50)!.facing).toBeCloseTo(0)
+  })
+
+  it('keeps the previous keyframe state until the next keyframe', () => {
+    const u = unit([kf(0, { state: 'moving' }), kf(100, { state: 'engaged' })])
+    expect(unitStateAt(u, 99)!.state).toBe('moving')
+    expect(unitStateAt(u, 100)!.state).toBe('engaged')
+  })
+
+  it('holds the last keyframe after the end', () => {
+    const u = unit([kf(0), kf(100, { e: 500 })])
+    expect(unitStateAt(u, 9999)!.e).toBe(500)
+  })
+
+  it('moves towards a destroyed keyframe, then disappears', () => {
+    const u = unit([kf(0, { e: 0 }), kf(100, { e: 100, state: 'destroyed' })])
+    expect(unitStateAt(u, 50)!.e).toBeCloseTo(50)
+    expect(unitStateAt(u, 100)).toBeNull()
+  })
+
+  it('depends only on time, not on what came before', () => {
+    const u = unit([kf(0, { e: 0 }), kf(100, { e: 100 })])
+    const first = unitStateAt(u, 70)
+    unitStateAt(u, 10)
+    expect(unitStateAt(u, 70)).toEqual(first)
   })
 })

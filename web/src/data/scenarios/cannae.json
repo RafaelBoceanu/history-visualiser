@@ -114,6 +114,16 @@
           "depth": 40,
           "strength": 1,
           "state": "moving"
+        },
+        {
+          "t": 3600,
+          "e": 300,
+          "n": 1100,
+          "facing": 200,
+          "width": 400,
+          "depth": 40,
+          "strength": 0.95,
+          "state": "engaged"
         }
       ]
     },

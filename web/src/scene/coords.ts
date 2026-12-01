@@ -9,6 +9,21 @@ export function toWorld(
   return [e, (elevation - baseElevation) * verticalScale, -n]
 }
 
+/** Same as toWorld, but writes into an array instead of allocating one */
+export function toWorldInto(
+  out: Float32Array,
+  offset: number,
+  e: number,
+  n: number,
+  elevation: number,
+  baseElevation: number,
+  verticalScale: number,
+): void {
+  out[offset] = e
+  out[offset + 1] = (elevation - baseElevation) * verticalScale
+  out[offset + 2] = -n
+}
+
 /** A direction or offset in engine axes (east, north, up) to three.js axes */
 export function offsetToWorld(o: {
   e: number

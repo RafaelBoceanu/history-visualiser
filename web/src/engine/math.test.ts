@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clamp01, lerp } from './math'
+import { clamp01, lerp, lerpAngle } from './math'
 
 describe('lerp', () => {
   it('interpolates between values', () => {
@@ -8,5 +8,18 @@ describe('lerp', () => {
   it('clamps t to [0, 1]', () => {
     expect(clamp01(-1)).toBe(0)
     expect(clamp01(2)).toBe(1)
+  })
+})
+
+describe('lerpAngle', () => {
+  it('turns the short way across north', () => {
+    expect(lerpAngle(350, 10, 0.5)).toBeCloseTo(0)
+    expect(lerpAngle(10, 350, 0.5)).toBeCloseTo(0)
+  })
+  it('reaches the target at t = 1', () => {
+    expect(lerpAngle(350, 10, 1)).toBeCloseTo(10)
+  })
+  it('works normall when no wrap is needed', () => {
+    expect(lerpAngle(0, 90, 0.5)).toBeCloseTo(45)
   })
 })

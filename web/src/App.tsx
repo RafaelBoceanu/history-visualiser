@@ -4,6 +4,7 @@ import cannae from './data/scenarios/cannae.json'
 import { Scene } from './scene/Scene'
 import { parseScenario } from './schema/scenario'
 import { Toolbar } from './ui/Toolbar'
+import { TimelineBar } from './ui/TimelineBar'
 
 const parsed = parseScenario(cannae)
 
@@ -18,6 +19,7 @@ export default function App() {
         <Scene scenario={parsed.scenario} />
       </Canvas>
       <Toolbar />
+      <TimelineBar />
       <div className="overlay">Vertical scale {verticalScale}x</div>
     </>
   )

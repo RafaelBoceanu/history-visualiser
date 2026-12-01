@@ -12,3 +12,12 @@ export function formatStrength(estimate: Estimate, fraction: number): string {
   const hi = fmt((estimate.max ?? estimate.best) * fraction)
   return `${best} (${lo} to ${hi})`
 }
+
+/** Battle time as h:mm:ss */
+export function formatClock(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds))
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const pad = (x: number) => String(x).padStart(2, '0')
+  return `${h}:${pad(m)}:${pad(s % 60)}`
+}
