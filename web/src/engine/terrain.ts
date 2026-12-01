@@ -1,4 +1,4 @@
-import { clamp, lerp } from './math'
+import { clamp, lerp, smoothstep } from './math'
 
 export interface TerrainMeta {
   id: string
@@ -50,4 +50,25 @@ export function sampleHeight(hf: Heightfield, e: number, n: number): number {
   const top = lerp(h(r0, c0), h(r0, c0 + 1), col - c0)
   const bottom = lerp(h(r0 + 1, c0), h(r0 + 1, c0 + 1), col - c0)
   return lerp(top, bottom, row - r0)
+}
+
+/**
+ * Lower the outer band of the terrain smoothly to its minimum elevation, so it
+ * meets the flat ground around it. Applied at load time, so rendering and
+ * sampling always agree
+ */
+export function featherEdges(hf: Heightfield, bandMetres: number): Heightfield {
+  const { gridSize, spacing, minElevation } = hf
+  const last = gridSize - 1
+  const heights = new Float32Array(hf.heights.length)
+  for (let r = 0; r < gridSize; r++) {
+    for (let c = 0; c < gridSize; c++) {
+      const i = r * gridSize + c
+      const fromEdge = Math.min(r, c, last - r, last - c) * spacing
+      const weight = smoothstep(0, bandMetres, fromEdge)
+      heights[i] =
+        minElevation + ((hf.heights[i] ?? minElevation) - minElevation) * weight
+    }
+  }
+  return { ...hf, heights }
 }

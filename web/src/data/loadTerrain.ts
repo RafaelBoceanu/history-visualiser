@@ -1,8 +1,11 @@
 import {
   decodeHeightfield,
+  featherEdges,
   type Heightfield,
   type TerrainMeta,
 } from '../engine/terrain'
+
+const FEATHER_METRES = 400
 
 export async function loadTerrain(id: string): Promise<Heightfield> {
   const [metaRes, binRes] = await Promise.all([
@@ -11,5 +14,8 @@ export async function loadTerrain(id: string): Promise<Heightfield> {
   ])
   if (!metaRes.ok || !binRes.ok) throw new Error(`Terrain "${id}" not found`)
   const meta = (await metaRes.json()) as TerrainMeta
-  return decodeHeightfield(await binRes.arrayBuffer(), meta)
+  return featherEdges(
+    decodeHeightfield(await binRes.arrayBuffer(), meta),
+    FEATHER_METRES,
+  )
 }

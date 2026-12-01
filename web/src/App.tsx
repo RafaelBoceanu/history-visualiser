@@ -15,7 +15,12 @@ export default function App() {
 
   return (
     <>
-      <Canvas camera={{ fov: 45, near: 10, far: 60000 }}>
+      <Canvas
+        flat
+        shadows
+        dpr={[1, 1.5]}
+        camera={{ fov: 45, near: 10, far: 60000 }}
+      >
         <Scene scenario={parsed.scenario} />
       </Canvas>
       <Toolbar />

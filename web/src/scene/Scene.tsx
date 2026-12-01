@@ -1,5 +1,5 @@
-import { Sky } from '@react-three/drei'
 import { useEffect } from 'react'
+import { Stats } from '@react-three/drei'
 import { useTimeline } from '../app/timeline'
 import { useSettings } from '../app/settings'
 import { useHeightfield } from '../app/useHeightfield'
@@ -9,6 +9,11 @@ import { Terrain } from './Terrain'
 import { CameraRig } from './CameraRig'
 import { Units } from './Units'
 import { TimelineDriver } from './TimelineDriver'
+import { Atmosphere } from './Atmosphere'
+import { HEMI_GROUND, HEMI_SKY } from './palette'
+import { PostEffects } from './PostEffects'
+import { SkyDome } from './SkyDome'
+import { SunLight } from './SunLight'
 
 export function Scene({ scenario }: { scenario: Scenario }) {
   const heightfield = useHeightfield(scenario.terrain.id)
@@ -20,10 +25,11 @@ export function Scene({ scenario }: { scenario: Scenario }) {
 
   return (
     <>
-      <Sky distance={100000} sunPosition={[100, 40, 100]} />
       <TimelineDriver />
-      <ambientLight intensity={0.5} />
-      <directionalLight position={[3000, 4000, 2000]} intensity={1.5} />
+      <SkyDome />
+      <Atmosphere />
+      <hemisphereLight args={[HEMI_SKY, HEMI_GROUND, 0.9]} />
+      <SunLight />
       {heightfield && (
         <>
           <Terrain heightfield={heightfield} verticalScale={verticalScale} />
@@ -32,14 +38,16 @@ export function Scene({ scenario }: { scenario: Scenario }) {
             heightfield={heightfield}
             verticalScale={verticalScale}
           />
-          <CameraRig heightfield={heightfield} verticalScale={verticalScale} />
           <Units
             scenario={scenario}
             heightfield={heightfield}
             verticalScale={verticalScale}
           />
+          <CameraRig heightfield={heightfield} verticalScale={verticalScale} />
         </>
       )}
+      <PostEffects />
+      {import.meta.env.DEV && <Stats className="stats" />}
     </>
   )
 }

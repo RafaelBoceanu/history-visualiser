@@ -100,7 +100,7 @@ export function UnitView({
     <>
       <group ref={body}>
         {block ? (
-          <mesh geometry={block.geometry}>
+          <mesh geometry={block.geometry} receiveShadow>
             <meshStandardMaterial
               vertexColors
               roughness={0.8}
@@ -122,7 +122,14 @@ export function UnitView({
             onClick={flyTo}
           >
             <div className="unit-name">{unit.name}</div>
-            <div ref={strengthEl} className="unit-strength" />
+            <div
+              ref={(el) => {
+                strengthEl.current = el
+                const pose = el ? unitStateAt(unit, useTimeline.getState().time) : null
+                if (el && pose) el.textContent = formatStrength(unit.initialStrength, pose.strength)
+              }}
+              className="unit-strength"
+            />
           </div>
         </Html>
       </group>

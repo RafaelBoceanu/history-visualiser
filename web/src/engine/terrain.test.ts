@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { decodeHeightfield, sampleHeight, type Heightfield } from './terrain'
+import {
+  decodeHeightfield,
+  sampleHeight,
+  type Heightfield,
+  featherEdges,
+} from './terrain'
 
 function makeField(
   gridSize: number,
@@ -86,5 +91,24 @@ describe('decodeHeightfield', () => {
     expect(() => decodeHeightfield(new ArrayBuffer(4), meta)).toThrow(
       'Expected 18 bytes',
     )
+  })
+})
+
+describe('featherEdges', () => {
+  // 41 x 41 grid over 4km: one sample every 100m, all at 100 m elevation, minimum 0
+  const field = () => makeField(41, 4000, () => 100)
+
+  it('brings the edge down to the minimum', () => {
+    expect(featherEdges(field(), 400).heights[0]).toBeCloseTo(0)
+  })
+
+  it('leaves the interior untouched', () => {
+    expect(featherEdges(field(), 400).heights[20 * 41 + 2]).toBeCloseTo(50)
+  })
+
+  it('does not modify the original heightfield', () => {
+    const hf = field()
+    featherEdges(hf, 400)
+    expect(hf.heights[0]).toBe(100)
   })
 })

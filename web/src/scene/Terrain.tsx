@@ -37,14 +37,42 @@ export function Terrain({ heightfield, verticalScale }: TerrainProps) {
 
   useEffect(() => () => geometry.dispose(), [geometry])
 
+  const OUTER_SIZE = 200000 // metres; far beyond the fog
+
+  const ground = useMemo(() => {
+    const g = new THREE.PlaneGeometry(OUTER_SIZE, OUTER_SIZE)
+    g.rotateX(-Math.PI / 2)
+    // Same shader as the terrain: lowest height band, flat, so it blends at the join
+    g.setAttribute(
+      'aHeight01',
+      new THREE.BufferAttribute(new Float32Array(4), 1),
+    )
+    return g
+  }, [])
+
+  useEffect(() => () => ground.dispose(), [ground])
+
   return (
-    <mesh geometry={geometry} receiveShadow>
-      <CustomShaderMaterial
-        baseMaterial={THREE.MeshStandardMaterial}
-        vertexShader={terrainVertex}
-        fragmentShader={terrainFragment}
-        roughness={0.95}
-      />
-    </mesh>
+    <>
+      <mesh geometry={geometry} castShadow receiveShadow>
+        <CustomShaderMaterial
+          baseMaterial={THREE.MeshStandardMaterial}
+          vertexShader={terrainVertex}
+          fragmentShader={terrainFragment}
+          roughness={0.95}
+        />
+      </mesh>
+      <mesh geometry={ground} position-y={-2} receiveShadow>
+        <CustomShaderMaterial
+          baseMaterial={THREE.MeshStandardMaterial}
+          vertexShader={terrainVertex}
+          fragmentShader={terrainFragment}
+          roughness={0.95}
+          polygonOffset
+          polygonOffsetFactor={4}
+          polygonOffsetUnits={4}
+        />
+      </mesh>
+    </>
   )
 }

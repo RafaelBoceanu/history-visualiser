@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clamp01, lerp, lerpAngle } from './math'
+import { clamp01, lerp, lerpAngle, smoothstep } from './math'
 
 describe('lerp', () => {
   it('interpolates between values', () => {
@@ -21,5 +21,13 @@ describe('lerpAngle', () => {
   })
   it('works normall when no wrap is needed', () => {
     expect(lerpAngle(0, 90, 0.5)).toBeCloseTo(45)
+  })
+})
+
+describe('smoothstep', () => {
+  it('is 0 below, 1 above and 0.5 halfway', () => {
+    expect(smoothstep(0, 1, -1)).toBe(0)
+    expect(smoothstep(0, 1, 2)).toBe(1)
+    expect(smoothstep(0, 1, 0.5)).toBe(0.5)
   })
 })

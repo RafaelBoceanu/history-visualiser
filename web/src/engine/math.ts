@@ -10,3 +10,8 @@ export function lerpAngle(a: number, b: number, t: number): number {
   const diff = ((((b - a) % 360) + 540) % 360) - 180
   return (((a + diff * t) % 360) + 360) % 360
 }
+
+export function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = clamp01((x - edge0) / (edge1 - edge0))
+  return t * t * (3 - 2 * t)
+}

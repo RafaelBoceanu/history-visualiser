@@ -141,3 +141,21 @@ body {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.stats {
+  top: auto !important;
+  left: auto !important;
+  bottom: 80px !important;
+  right: 12px !important;
+}
