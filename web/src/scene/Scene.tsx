@@ -14,10 +14,18 @@ import { HEMI_GROUND, HEMI_SKY } from './palette'
 import { PostEffects } from './PostEffects'
 import { SkyDome } from './SkyDome'
 import { SunLight } from './SunLight'
+import { FigureAnimation } from './FigureAnimation'
 
-export function Scene({ scenario }: { scenario: Scenario }) {
+export function Scene({
+  scenario,
+  menPerFigure,
+}: {
+  scenario: Scenario
+  menPerFigure: number
+}) {
   const heightfield = useHeightfield(scenario.terrain.id)
   const verticalScale = useSettings((s) => s.verticalScale)
+  const figureScale = useSettings((s) => s.figureScale)
 
   useEffect(() => {
     useTimeline.getState().load(scenario.duration)
@@ -26,6 +34,7 @@ export function Scene({ scenario }: { scenario: Scenario }) {
   return (
     <>
       <TimelineDriver />
+      <FigureAnimation />
       <SkyDome />
       <Atmosphere />
       <hemisphereLight args={[HEMI_SKY, HEMI_GROUND, 0.9]} />
@@ -42,6 +51,8 @@ export function Scene({ scenario }: { scenario: Scenario }) {
             scenario={scenario}
             heightfield={heightfield}
             verticalScale={verticalScale}
+            menPerFigure={menPerFigure}
+            figureScale={figureScale}
           />
           <CameraRig heightfield={heightfield} verticalScale={verticalScale} />
         </>

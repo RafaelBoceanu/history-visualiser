@@ -9,7 +9,8 @@ export function Toolbar() {
 
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
-      if (ev.code === 'KeyR' && !(ev.target instanceof HTMLInputElement)) reset()
+      if (ev.code === 'KeyR' && !(ev.target instanceof HTMLInputElement))
+        reset()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

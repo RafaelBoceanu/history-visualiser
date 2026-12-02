@@ -42,3 +42,11 @@ export function unitStateAt(unit: Unit, t: number): UnitPose | null {
     state: a.state,
   }
 }
+
+/** Ground speed in metres per battle-second around time t, from the interpolated path */
+export function unitSpeedAt(unit: Unit, t: number, window = 1): number {
+  const a = unitStateAt(unit, t)
+  const b = unitStateAt(unit, t + window)
+  if (!a || !b) return 0
+  return Math.hypot(b.e - a.e, b.n - a.n) / window
+}

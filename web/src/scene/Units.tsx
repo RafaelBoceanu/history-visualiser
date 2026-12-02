@@ -7,9 +7,17 @@ interface UnitsProps {
   scenario: Scenario
   heightfield: Heightfield
   verticalScale: number
+  menPerFigure: number
+  figureScale: number
 }
 
-export function Units({ scenario, heightfield, verticalScale }: UnitsProps) {
+export function Units({
+  scenario,
+  heightfield,
+  verticalScale,
+  menPerFigure,
+  figureScale,
+}: UnitsProps) {
   const sides = useMemo(
     () => new Map(scenario.sides.map((s) => [s.id, s])),
     [scenario],
@@ -25,6 +33,8 @@ export function Units({ scenario, heightfield, verticalScale }: UnitsProps) {
         colour={side.colour}
         heightfield={heightfield}
         verticalScale={verticalScale}
+        menPerFigure={menPerFigure}
+        figureScale={figureScale}
       />
     )
   })

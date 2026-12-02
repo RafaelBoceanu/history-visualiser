@@ -8,19 +8,26 @@ export interface Footprint {
   facing: number
 }
 
+/** Forward and right directions for a facing, in engine axes */
+export function footprintBasis(facing: number) {
+  const h = (facing * Math.PI) / 180
+  return {
+    fwdE: Math.sin(h),
+    fwdN: Math.cos(h),
+    rightE: Math.cos(h),
+    rightN: -Math.sin(h),
+  }
+}
+
 /**
  * A point relative to the unit (across = metres to its right, forward = metres
  * ahead of its centre) in engine coordinates
  */
 export function localToEngine(f: Footprint, across: number, forward: number) {
-  const h = (f.facing * Math.PI) / 180
-  const fwdE = Math.sin(h)
-  const fwdN = Math.cos(h)
-  const rightE = Math.cos(h)
-  const rightN = -Math.sin(h)
+  const b = footprintBasis(f.facing)
   return {
-    e: f.e + across * rightE + forward * fwdE,
-    n: f.n + across * rightN + forward * fwdN,
+    e: f.e + across * b.rightE + forward * b.fwdE,
+    n: f.n + across * b.rightN + forward * b.fwdN,
   }
 }
 

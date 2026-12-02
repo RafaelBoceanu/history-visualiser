@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Keyframe, Unit } from '../schema/scenario'
-import { unitStateAt } from './units'
+import { unitStateAt, unitSpeedAt } from './units'
 
 const kf = (t: number, over: Partial<Keyframe> = {}): Keyframe => ({
   t,
@@ -68,5 +68,17 @@ describe('unitStateAt', () => {
     const first = unitStateAt(u, 70)
     unitStateAt(u, 10)
     expect(unitStateAt(u, 70)).toEqual(first)
+  })
+})
+
+describe('unitSpeedAt', () => {
+  it('measures speed along the path', () => {
+    const u = unit([kf(0, { e: 0 }), kf(100, { e: 200 })])
+    expect(unitSpeedAt(u, 50)).toBeCloseTo(2)
+  })
+
+  it('is zero when holding position', () => {
+    const u = unit([kf(0), kf(100)])
+    expect(unitSpeedAt(u, 50)).toBe(0)
   })
 })
