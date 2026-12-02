@@ -73,10 +73,9 @@ export function CameraRig({ heightfield, verticalScale }: CameraRigProps) {
   useEffect(() => {
     const c = ref.current
     if (!c) return
-    c.mouseButtons.left = ACTION.TRUCK
+    c.mouseButtons.left = ACTION.SCREEN_PAN
     c.mouseButtons.right = ACTION.ROTATE
     c.mouseButtons.wheel = ACTION.DOLLY
-    c.verticalDragToForward = true
     c.dollyToCursor = true
     c.minDistance = 50
     c.maxDistance = heightfield.sizeMetres * 1.2

@@ -26,3 +26,11 @@ into the ground, and narration events will need to move the camera smoothly.
 - Narration events (iteration 10) can drive the camera with no new camera code.
 - Ground clearance relies on the heightfield, so anything not in it (later,
   trees or buildings) is not collided with. That is acceptable for this kind of viewer.
+
+  ## Updates
+
+### 2026-12-02: camera-controls API change
+The installed camera-controls version removed `verticalDragToForward`. Map-style
+left-drag panning is now `mouseButtons.left = ACTION.SCREEN_PAN`, which replaces
+both `ACTION.TRUCK` and `verticalDragToForward = true`. Behaviour is unchanged.
+Found through a console warning; the old property was silently ignored.
