@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clamp01, lerp, lerpAngle, smoothstep } from './math'
+import { axisDelta, clamp01, lerp, lerpAngle, smoothstep } from './math'
 
 describe('lerp', () => {
   it('interpolates between values', () => {
@@ -29,5 +29,16 @@ describe('smoothstep', () => {
     expect(smoothstep(0, 1, -1)).toBe(0)
     expect(smoothstep(0, 1, 2)).toBe(1)
     expect(smoothstep(0, 1, 0.5)).toBe(0.5)
+  })
+})
+
+describe('axisDelta', () => {
+  it('treats an about-face as no rotation', () => {
+    expect(axisDelta(180, 0)).toBeCloseTo(0)
+  })
+
+  it('takes the short way between axes', () => {
+    expect(axisDelta(10, 50)).toBeCloseTo(40)
+    expect(axisDelta(0, 170)).toBeCloseTo(-10)
   })
 })

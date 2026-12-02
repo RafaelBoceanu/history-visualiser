@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { Keyframe, Unit } from '../schema/scenario'
-import { unitStateAt, unitSpeedAt } from './units'
+import {
+  blockFacing,
+  stateStartedAt,
+  strengthAt,
+  unitSpeedAt,
+  unitStateAt,
+} from './units'
 
 const kf = (t: number, over: Partial<Keyframe> = {}): Keyframe => ({
   t,
@@ -71,6 +77,33 @@ describe('unitStateAt', () => {
   })
 })
 
+describe('formation axis', () => {
+  it('keeps the footprint still during an about-face', () => {
+    const u = unit([kf(0, { facing: 180 }), kf(100, { facing: 0 })])
+    expect(unitStateAt(u, 50)!.axis).toBeCloseTo(180)
+    expect(unitStateAt(u, 100)!.axis).toBeCloseTo(180)
+  })
+
+  it('rotates the footprint for a real wheel', () => {
+    const u = unit([kf(0, { facing: 0 }), kf(100, { facing: 60 })])
+    expect(unitStateAt(u, 50)!.axis).toBeCloseTo(30)
+  })
+
+  it('stays continuous across keyframes', () => {
+    const u = unit([
+      kf(0, { facing: 180 }),
+      kf(100, { facing: 0 }),
+      kf(200, { facing: 0 }),
+    ])
+    expect(unitStateAt(u, 150)!.axis).toBeCloseTo(180)
+  })
+
+  it('points the block at the end the men face', () => {
+    const u = unit([kf(0, { facing: 180 }), kf(100, { facing: 0 })])
+    expect(blockFacing(unitStateAt(u, 100)!) % 360).toBeCloseTo(0)
+  })
+})
+
 describe('unitSpeedAt', () => {
   it('measures speed along the path', () => {
     const u = unit([kf(0, { e: 0 }), kf(100, { e: 200 })])
@@ -80,5 +113,25 @@ describe('unitSpeedAt', () => {
   it('is zero when holding position', () => {
     const u = unit([kf(0), kf(100)])
     expect(unitSpeedAt(u, 50)).toBe(0)
+  })
+})
+
+describe('stateStartedAt', () => {
+  it('finds when the current state began, across repeated keyframes', () => {
+    const u = unit([
+      kf(0),
+      kf(100, { state: 'routing' }),
+      kf(200, { state: 'routing' }),
+    ])
+    expect(stateStartedAt(u, 50)).toBe(0)
+    expect(stateStartedAt(u, 250)).toBe(100)
+  })
+})
+
+describe('strengthAt', () => {
+  it('holds the terminal keyframe strength after a unit leaves', () => {
+    const u = unit([kf(0), kf(100, { strength: 0.3, state: 'left' })])
+    expect(strengthAt(u, 50)).toBeCloseTo(0.65)
+    expect(strengthAt(u, 500)).toBeCloseTo(0.3)
   })
 })

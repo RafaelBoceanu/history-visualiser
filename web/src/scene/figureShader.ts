@@ -1,7 +1,7 @@
 /** Advances in real time while playing. Shared by every figure material */
 export const animTime = { value: 0 }
 
-export const ANIM = { idle: 0, march: 1, fight: 2, rout: 3 } as const
+export const ANIM = { idle: 0, march: 1, fight: 2, rout: 3, fallen: 4 } as const
 
 export const figureVertex = /* glsl */ `
     attribute float aPart;
@@ -29,7 +29,8 @@ export const figureVertex = /* glsl */ `
         
         float phase = aSeed * 6.2831853;
         float marching = (uState > 0.5 && uState < 1.5) ? 1.0 : 0.0;
-        float routing = uState > 2.5 ? 1.0 : 0.0;
+        float routing = (uState > 2.5 && uState < 3.5) ? 1.0 : 0.0;
+        float still = uState > 3.5 ? 0.0 : 1.0;
         // Only the front ranks of an engaged unit fight
         float fighting = (uState > 1.5 && uState < 2.5 && aRow < 0.15) ? 1.0 : 0.0;
         
@@ -48,7 +49,7 @@ export const figureVertex = /* glsl */ `
         }
           
         // Idle sway, so formed units don't look frozen
-        float idle = (1.0 - marching - routing) * 0.04;
+        float idle = (1.0 - marching - routing) * 0.04 * still;
         p.x += sin(uAnimTime * 1.3 + phase) * idle * p.y;
         // A little bob while walking or running
         p.y += abs(swing) * 0.08;
@@ -59,6 +60,7 @@ export const figureVertex = /* glsl */ `
 
 export const figureFragment = /* glsl */ `
     uniform vec3 uSideColour;
+    uniform float uState;
     varying float vMat;
     varying float vSeed;
     
@@ -74,6 +76,7 @@ export const figureFragment = /* glsl */ `
         
         // Slight per-figure variation, so a formation isn't a uniform block of colour
         c *= 0.9 + 0.2 * fract(vSeed * 7.31);
+        if (uState > 3.5) c *= 0.6;
         csm_DiffuseColor = vec4(c, 1.0);
     }
 `

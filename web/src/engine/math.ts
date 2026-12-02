@@ -15,3 +15,11 @@ export function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = clamp01((x - edge0) / (edge1 - edge0))
   return t * t * (3 - 2 * t)
 }
+
+/**
+ * Smallest rotation from axis a to axis b in degrees, where an axis and its
+ * reverse count as the same. Result is in [-90, 90)
+ */
+export function axisDelta(a: number, b: number): number {
+  return ((((b - a) % 180) + 270) % 180) - 90
+}

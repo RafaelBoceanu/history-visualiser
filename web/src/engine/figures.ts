@@ -1,4 +1,5 @@
 import { mulberry32 } from './random'
+import type { Keyframe } from '../schema/scenario'
 
 /** How many men each figure stands for, so the whole battle fits the figure budget */
 export function menPerFigure(totalMen: number, budget: number): number {
@@ -59,4 +60,39 @@ export function formationSlots(
     seeds[k] = rand()
   }
   return { u, v, row, seed: seeds }
+}
+
+/**
+ * The battle time at which each figure falls, in survival order. Figure i is
+ * standing while figureCount(...) > i, which means strength >= (i * 0.5) * menPerFig / initialMen.
+ * Infinity for figures that never fall
+ */
+export function figureFallTimes(
+  keyframes: Keyframe[],
+  initialMen: number,
+  capacity: number,
+  menPerFig: number,
+): Float64Array {
+  const times = new Float64Array(capacity).fill(Infinity)
+  const first = keyframes[0]
+  if (!first) return times
+
+  for (let i = 0; i < capacity; i++) {
+    const threshold = ((i + 0.5) * menPerFig) / initialMen
+    if (first.strength < threshold) {
+      times[i] = first.t
+      continue
+    }
+    for (let k = 0; k + 1 < keyframes.length; k++) {
+      const a = keyframes[k]!
+      const b = keyframes[k + 1]!
+      if (a.strength >= threshold && b.strength < threshold) {
+        times[i] =
+          a.t +
+          ((a.strength - threshold) / (a.strength - b.strength)) * (b.t - a.t)
+        break
+      }
+    }
+  }
+  return times
 }

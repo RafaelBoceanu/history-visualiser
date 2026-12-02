@@ -9,7 +9,14 @@ import { figureCount, formationSlots } from '../engine/figures'
 import { gridFor } from '../engine/formation'
 import { hashString } from '../engine/random'
 import { sampleHeight, type Heightfield } from '../engine/terrain'
-import { unitSpeedAt, unitStateAt, type UnitPose } from '../engine/units'
+import {
+  unitSpeedAt,
+  unitStateAt,
+  type UnitPose,
+  stateStartedAt,
+  blockFacing,
+} from '../engine/units'
+import { smoothstep } from '../engine/math'
 import type { Unit } from '../schema/scenario'
 import { formatStrength } from '../ui/format'
 import { createBlockGeometry, updateBlockGeometry } from './blockGeometry'
@@ -18,16 +25,24 @@ import { toWorld } from './coords'
 import { createFigureGeometry } from './figureGeometry'
 import { ANIM, animTime, figureFragment, figureVertex } from './figureShader'
 import { layoutFigures, setAnimState } from './unitFigures'
+import { NEAR_IN, NEAR_OUT } from './lod'
+import { FallenFigures } from './FallenFigures'
 
 const LABEL_HEIGHT = 80
-const NEAR_IN = 1500 // metres from the formation edge: switch to figures
-const NEAR_OUT = 1900 // switch back to the block (the gap stops flickering)
 const MARCH_SPEED = 0.1 // metres per battle-second
 
 function animStateFor(unit: Unit, time: number, pose: UnitPose): number {
   if (pose.state === 'routing') return ANIM.rout
   if (pose.state === 'engaged') return ANIM.fight
   return unitSpeedAt(unit, time) > MARCH_SPEED ? ANIM.march : ANIM.idle
+}
+
+const ROUT_SPREAD_TIME = 600 // battle seconds for a routing unit to fully break up
+
+function disorderFor(unit: Unit, time: number, pose: UnitPose): number {
+  if (pose.state !== 'routing') return 0
+  const since = stateStartedAt(unit, time)
+  return since === null ? 0 : smoothstep(0, ROUT_SPREAD_TIME, time - since)
 }
 
 interface UnitViewProps {
@@ -91,6 +106,7 @@ export function UnitView({
   const label = useRef<THREE.Group>(null)
   const labelEl = useRef<HTMLDivElement>(null)
   const strengthEl = useRef<HTMLDivElement | null>(null)
+  const blockMaterial = useRef<THREE.MeshStandardMaterial>(null)
 
   const pose = useRef<UnitPose | null>(null)
   const poseTime = useRef(Number.NaN)
@@ -143,7 +159,14 @@ export function UnitView({
 
     if (body.current) body.current.visible = !near.current
     if (block && !near.current) {
-      updateBlockGeometry(block, p, heightfield, verticalScale)
+      updateBlockGeometry(
+        block,
+        { ...p, facing: blockFacing(p) },
+        heightfield,
+        verticalScale,
+      )
+      if (blockMaterial.current)
+        blockMaterial.current.opacity = p.state === 'routing' ? 0.45 : 1
     } else if (!block && body.current) {
       body.current.position.copy(centre)
       body.current.rotation.y = (-p.facing * Math.PI) / 180
@@ -165,6 +188,7 @@ export function UnitView({
           heightfield,
           verticalScale,
           figureScale,
+          disorderFor(unit, poseTime.current, p),
         )
         setAnimState(uniforms, animStateFor(unit, poseTime.current, p))
       }
@@ -195,6 +219,8 @@ export function UnitView({
         {block ? (
           <mesh geometry={block.geometry} receiveShadow>
             <meshStandardMaterial
+              ref={blockMaterial}
+              transparent
               vertexColors
               roughness={0.8}
               polygonOffset
@@ -222,6 +248,20 @@ export function UnitView({
             roughness={0.85}
           />
         </instancedMesh>
+      )}
+
+      {figures && (
+        <FallenFigures
+          unit={unit}
+          geometry={figures.geometry}
+          capacity={figures.capacity}
+          slots={figures.slots}
+          colour={colour}
+          heightfield={heightfield}
+          verticalScale={verticalScale}
+          figureScale={figureScale}
+          menPerFigure={menPerFigure}
+        />
       )}
 
       <group ref={label}>
